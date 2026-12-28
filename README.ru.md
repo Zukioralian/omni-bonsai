@@ -2,6 +2,8 @@
 
 # omni-bonsai
 
+![omni-bonsai](docs/images/banner.svg)
+
 В терминале растет бонсай, ветка за веткой, в горшке. Переписал
 [cbonsai](https://gitlab.com/jallbrit/cbonsai) на Rust и оставил те же
 флаги: живой рост, режим скринсейвера, сообщение в рамке, сохранение и
