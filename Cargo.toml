@@ -1,0 +1,17 @@
+[package]
+name = "omni-bonsai"
+version = "0.1.0"
+edition = "2024"
+description = "A bonsai tree that grows in your terminal, in Rust"
+license = "MIT"
+repository = "https://github.com/Zukioralian/omni-bonsai"
+
+[dependencies]
+libc = "0.2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
