@@ -27,13 +27,33 @@ omni-bonsai -p           # напечатать готовое дерево и �
 omni-bonsai -h           # все флаги
 ```
 
-## Сборка
+## Установка
 
-```bash
-cargo build --release
-./build-small.sh   # nightly build-std и копия, упакованная UPX
+Через Cargo:
+
+```sh
+cargo install omni-bonsai
 ```
 
-no_std, зависимость одна: `libc`.
+Homebrew:
 
-MIT.
+```sh
+brew install Zukioralian/tap/omni-bonsai
+```
+
+mise:
+
+```sh
+mise use -g github:Zukioralian/omni-bonsai
+```
+
+Готовые архивы лежат на [странице релизов](https://github.com/Zukioralian/omni-bonsai/releases).
+
+Из исходников:
+
+```sh
+git clone https://github.com/Zukioralian/omni-bonsai
+cd omni-bonsai
+cargo build --release
+```
+
