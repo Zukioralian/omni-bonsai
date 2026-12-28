@@ -1,7 +1,9 @@
 use crate::tree::{Mark, Step};
 use alloc::{string::String, vec, vec::Vec};
+#[cfg(not(windows))]
 use core::sync::atomic::{AtomicBool, Ordering};
 
+#[cfg(not(windows))]
 unsafe extern "C" {
     fn setlocale(category: i32, locale: *const core::ffi::c_char) -> *mut core::ffi::c_char;
     fn wcwidth(c: i32) -> i32;
@@ -21,11 +23,25 @@ fn width(c: char) -> i32 {
     if wide {
         return 2;
     }
-    static LOCALE: AtomicBool = AtomicBool::new(false);
-    if !LOCALE.swap(true, Ordering::Relaxed) {
-        unsafe { setlocale(0, c"".as_ptr()) };
+    #[cfg(windows)]
+    {
+        // msvcrt has no wcwidth. Tree glyphs are one cell; combining
+        // marks are zero, everything else one.
+        let combining = matches!(c,
+            '\u{300}'..='\u{36f}' | '\u{483}'..='\u{489}'
+            | '\u{591}'..='\u{5bd}' | '\u{610}'..='\u{61a}'
+            | '\u{64b}'..='\u{65f}' | '\u{20d0}'..='\u{20f0}'
+            | '\u{fe00}'..='\u{fe0f}' | '\u{fe20}'..='\u{fe2f}');
+        i32::from(!combining)
     }
-    unsafe { wcwidth(c as i32).max(0) }
+    #[cfg(not(windows))]
+    {
+        static LOCALE: AtomicBool = AtomicBool::new(false);
+        if !LOCALE.swap(true, Ordering::Relaxed) {
+            unsafe { setlocale(0, c"".as_ptr()) };
+        }
+        unsafe { wcwidth(c as i32).max(0) }
+    }
 }
 
 fn columns(s: &str) -> i32 {
