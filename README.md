@@ -29,6 +29,18 @@ omni-bonsai -h           # all flags
 
 ## Install
 
+The install script asks how to install it, where to put it, and whether to add the `bonsai` alias:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Zukioralian/omni-bonsai/main/install.sh | sh
+```
+
+On Windows:
+
+```powershell
+irm https://raw.githubusercontent.com/Zukioralian/omni-bonsai/main/install.ps1 | iex
+```
+
 With Cargo:
 
 ```sh
