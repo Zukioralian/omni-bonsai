@@ -29,6 +29,18 @@ omni-bonsai -h           # все флаги
 
 ## Установка
 
+Скрипт установки спросит способ, папку и нужен ли алиас `bonsai`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Zukioralian/omni-bonsai/main/install.sh | sh
+```
+
+На Windows:
+
+```powershell
+irm https://raw.githubusercontent.com/Zukioralian/omni-bonsai/main/install.ps1 | iex
+```
+
 Через Cargo:
 
 ```sh
