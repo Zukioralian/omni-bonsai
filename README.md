@@ -2,6 +2,8 @@
 
 # omni-bonsai
 
+![omni-bonsai](docs/images/banner.svg)
+
 A bonsai tree grows in your terminal, branch by branch, in a pot. A
 Rust rewrite of [cbonsai](https://gitlab.com/jallbrit/cbonsai) with
 the same flags: live growth, screensaver mode, messages in a frame,
