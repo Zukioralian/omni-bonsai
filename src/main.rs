@@ -1,11 +1,33 @@
 #![cfg_attr(not(test), no_std)]
 #![cfg_attr(not(test), no_main)]
+#![cfg_attr(test, allow(dead_code))]
 
 extern crate alloc;
 
-#[cfg(not(test))]
+#[cfg(all(not(test), not(windows)))]
 #[link(name = "c")]
 unsafe extern "C" {}
+
+#[cfg(windows)]
+unsafe extern "C" {
+    // msvcrt aligned allocation; posix_memalign does not exist here.
+    fn _aligned_malloc(size: usize, alignment: usize) -> *mut core::ffi::c_void;
+    fn _aligned_free(ptr: *mut core::ffi::c_void);
+    fn _errno() -> *mut i32;
+}
+
+fn errno() -> i32 {
+    #[cfg(windows)]
+    // SAFETY: _errno returns this thread's errno cell.
+    unsafe {
+        *_errno()
+    }
+    #[cfg(not(windows))]
+    // SAFETY: __errno_location returns this thread's errno cell.
+    unsafe {
+        *libc::__errno_location()
+    }
+}
 
 mod cli;
 mod render;
@@ -25,13 +47,28 @@ struct Malloc;
 unsafe impl alloc::alloc::GlobalAlloc for Malloc {
     unsafe fn alloc(&self, layout: alloc::alloc::Layout) -> *mut u8 {
         if layout.align() > 16 {
-            let mut ptr = core::ptr::null_mut();
-            let rc = unsafe { libc::posix_memalign(&mut ptr, layout.align(), layout.size().max(1)) };
-            return if rc == 0 { ptr.cast() } else { core::ptr::null_mut() };
+            #[cfg(windows)]
+            // SAFETY: alignment is a power of two above 16 here.
+            return unsafe { _aligned_malloc(layout.size().max(1), layout.align()).cast() };
+            #[cfg(not(windows))]
+            {
+                let mut ptr = core::ptr::null_mut();
+                let rc = unsafe {
+                    libc::posix_memalign(&mut ptr, layout.align(), layout.size().max(1))
+                };
+                return if rc == 0 { ptr.cast() } else { core::ptr::null_mut() };
+            }
         }
         unsafe { libc::malloc(layout.size().max(1)).cast() }
     }
-    unsafe fn dealloc(&self, ptr: *mut u8, _layout: alloc::alloc::Layout) {
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: alloc::alloc::Layout) {
+        #[cfg(windows)]
+        if layout.align() > 16 {
+            // SAFETY: ptr came from _aligned_malloc in alloc above.
+            unsafe { _aligned_free(ptr.cast()) }
+            return;
+        }
+        let _ = layout;
         unsafe { libc::free(ptr.cast()) }
     }
     unsafe fn realloc(&self, ptr: *mut u8, layout: alloc::alloc::Layout, new_size: usize) -> *mut u8 {
@@ -40,7 +77,7 @@ unsafe impl alloc::alloc::GlobalAlloc for Malloc {
             if !new.is_null() {
                 unsafe {
                     core::ptr::copy_nonoverlapping(ptr, new, layout.size().min(new_size));
-                    libc::free(ptr.cast());
+                    self.dealloc(ptr, layout);
                 }
             }
             return new;
@@ -61,8 +98,10 @@ fn panic(_info: &core::panic::PanicInfo) -> ! {
 
 pub fn write_all(fd: i32, mut bytes: &[u8]) {
     while !bytes.is_empty() {
-        let n = unsafe { libc::write(fd, bytes.as_ptr().cast(), bytes.len()) };
-        if n < 0 && unsafe { *libc::__errno_location() } == libc::EINTR {
+        // Count/return types differ: size_t/isize on Linux, c_uint/c_int
+        // in the Windows libc bindings.
+        let n = unsafe { libc::write(fd, bytes.as_ptr().cast(), bytes.len() as _) } as isize;
+        if n < 0 && errno() == libc::EINTR {
             continue;
         }
         if n <= 0 { return; }
@@ -70,14 +109,22 @@ pub fn write_all(fd: i32, mut bytes: &[u8]) {
     }
 }
 
-fn now_ns(clock: libc::clockid_t) -> u64 {
-    let mut ts = libc::timespec { tv_sec: 0, tv_nsec: 0 };
-    unsafe { libc::clock_gettime(clock, &mut ts) };
-    (ts.tv_sec as u64).wrapping_mul(1_000_000_000).wrapping_add(ts.tv_nsec as u64)
+fn read_fd(fd: i32, buf: &mut [u8]) -> isize {
+    unsafe { libc::read(fd, buf.as_mut_ptr().cast(), buf.len() as _) as isize }
 }
 
+/// No CRLF translation for the save file on Windows.
+#[cfg(windows)]
+const O_BINARY: i32 = libc::O_BINARY;
+#[cfg(not(windows))]
+const O_BINARY: i32 = 0;
+
 fn default_cache_path() -> String {
-    for (var, suffix) in [("XDG_CACHE_HOME", "/cbonsai"), ("HOME", "/.cache/cbonsai")] {
+    #[cfg(windows)]
+    let places = [("LOCALAPPDATA", "/cbonsai"), ("HOME", "/.cache/cbonsai")];
+    #[cfg(not(windows))]
+    let places = [("XDG_CACHE_HOME", "/cbonsai"), ("HOME", "/.cache/cbonsai")];
+    for (var, suffix) in places {
         let name = alloc::ffi::CString::new(var).unwrap();
         let value = unsafe { libc::getenv(name.as_ptr()) };
         if !value.is_null() {
@@ -94,14 +141,14 @@ fn default_cache_path() -> String {
 
 fn read_file(path: &str) -> Option<String> {
     let name = alloc::ffi::CString::new(path).ok()?;
-    let fd = unsafe { libc::open(name.as_ptr(), libc::O_RDONLY) };
+    let fd = unsafe { libc::open(name.as_ptr(), libc::O_RDONLY | O_BINARY) };
     if fd < 0 {
         return None;
     }
     let mut out = Vec::new();
     let mut buf = [0u8; 4096];
     loop {
-        let n = unsafe { libc::read(fd, buf.as_mut_ptr().cast(), buf.len()) };
+        let n = read_fd(fd, &mut buf);
         if n < 0 {
             unsafe { libc::close(fd) };
             return None;
@@ -124,7 +171,7 @@ fn save_progress(opts: &Options, seed: u64, progress: usize) {
     render::push_int(&mut text, progress as i64);
     let written = alloc::ffi::CString::new(path.as_str()).ok().and_then(|name| {
         let fd = unsafe {
-            libc::open(name.as_ptr(), libc::O_WRONLY | libc::O_CREAT | libc::O_TRUNC, 0o644)
+            libc::open(name.as_ptr(), libc::O_WRONLY | libc::O_CREAT | libc::O_TRUNC | O_BINARY, 0o644)
         };
         if fd < 0 {
             return None;
@@ -146,9 +193,9 @@ fn read_stdin_text(opts: &mut Options) -> bool {
     let mut bytes = Vec::new();
     let mut buf = [0u8; 4096];
     loop {
-        let n = unsafe { libc::read(0, buf.as_mut_ptr().cast(), buf.len()) };
+        let n = read_fd(0, &mut buf);
         if n < 0 {
-            if unsafe { *libc::__errno_location() } == libc::EINTR {
+            if errno() == libc::EINTR {
                 continue;
             }
             error_line("error: Failed reading text from stdin!");
@@ -161,7 +208,11 @@ fn read_stdin_text(opts: &mut Options) -> bool {
     }
     opts.style.text = Some((row, col, String::from_utf8_lossy(&bytes).into_owned()));
     if unsafe { libc::isatty(1) } == 1 {
-        let tty = unsafe { libc::open(c"/dev/tty".as_ptr(), libc::O_RDONLY) };
+        #[cfg(windows)]
+        let tty_path = c"CONIN$";
+        #[cfg(not(windows))]
+        let tty_path = c"/dev/tty";
+        let tty = unsafe { libc::open(tty_path.as_ptr(), libc::O_RDONLY) };
         if tty >= 0 {
             unsafe {
                 libc::dup2(tty, 0);
@@ -177,7 +228,7 @@ fn run(mut opts: Options) -> terminal::Result<()> {
         return Ok(());
     }
     let mut target = 0usize;
-    let mut seed = opts.seed.unwrap_or_else(|| now_ns(libc::CLOCK_REALTIME));
+    let mut seed = opts.seed.unwrap_or_else(|| terminal::realtime_nanos());
     if let Some(file) = &opts.load {
         let path = file.clone().unwrap_or_else(default_cache_path);
         match read_file(&path).and_then(|text| {
@@ -201,6 +252,7 @@ fn run(mut opts: Options) -> terminal::Result<()> {
     let mut frame = String::with_capacity(8192);
     let tty = unsafe { libc::isatty(0) } == 1 && unsafe { libc::isatty(1) } == 1;
     if !tty {
+        let _prep = terminal::prepare_stdout();
         tree::grow(seed, opts.multiplier, opts.life, &mut trace);
         View::redraw(&mut frame, &opts.style, (80, 24), &trace, trace.len());
         frame.push_str("\x1b[0m\x1b[24;1H\n");
@@ -224,7 +276,7 @@ fn run(mut opts: Options) -> terminal::Result<()> {
         progress = shown;
         size = tty.size()?;
         let mut view = View::redraw(&mut frame, &opts.style, size, &trace, shown);
-        let mut since = now_ns(libc::CLOCK_MONOTONIC);
+        let mut since = terminal::monotonic_nanos();
         loop {
             if !frame.is_empty() {
                 write_all(1, frame.as_bytes());
@@ -236,7 +288,7 @@ fn run(mut opts: Options) -> terminal::Result<()> {
             }
             let delay = if growing { Some(opts.step) } else { opts.infinite.then_some(opts.wait) };
             let timeout = delay.map(|d| {
-                let elapsed = Duration::from_nanos(now_ns(libc::CLOCK_MONOTONIC).saturating_sub(since));
+                let elapsed = Duration::from_nanos(terminal::monotonic_nanos().saturating_sub(since));
                 d.saturating_sub(elapsed)
             });
             match tty.wait(timeout)? {
@@ -248,7 +300,7 @@ fn run(mut opts: Options) -> terminal::Result<()> {
                 Event::Resize => {
                     size = tty.size()?;
                     view = View::redraw(&mut frame, &opts.style, size, &trace, shown);
-                    if !growing { since = now_ns(libc::CLOCK_MONOTONIC); }
+                    if !growing { since = terminal::monotonic_nanos(); }
                 }
                 Event::Tick if growing => {
                     view.step(&mut frame, &trace[shown]);
@@ -263,7 +315,7 @@ fn run(mut opts: Options) -> terminal::Result<()> {
                         );
                     }
                     progress = shown;
-                    since = now_ns(libc::CLOCK_MONOTONIC);
+                    since = terminal::monotonic_nanos();
                 }
                 Event::Tick => break,
             }
@@ -301,8 +353,18 @@ pub extern "C" fn main(argc: i32, argv: *const *const core::ffi::c_char) -> i32 
         Ok(Some(opts)) => match run(opts) {
             Ok(()) => 0,
             Err(errno) => {
-                let msg = unsafe { core::ffi::CStr::from_ptr(libc::strerror(errno)) };
-                error_line(&String::from_utf8_lossy(msg.to_bytes()));
+                #[cfg(windows)]
+                {
+                    // Terminal errors are Win32 codes, not CRT errno.
+                    let mut msg = String::from("terminal error ");
+                    render::push_int(&mut msg, i64::from(errno));
+                    error_line(&msg);
+                }
+                #[cfg(not(windows))]
+                {
+                    let msg = unsafe { core::ffi::CStr::from_ptr(libc::strerror(errno)) };
+                    error_line(&String::from_utf8_lossy(msg.to_bytes()));
+                }
                 1
             }
         },
