@@ -1,3 +1,5 @@
+[Русский](README.ru.md)
+
 # omni-bonsai
 
 A bonsai tree grows in your terminal, branch by branch, in a pot. A
