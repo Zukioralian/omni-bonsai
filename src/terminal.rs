@@ -20,6 +20,7 @@ mod imp {
     type Termios = [MaybeUninit<u32>; 15];
     type SigSet = [u64; 16];
     const SIGWINCH: i32 = 28;
+    const SIGTSTP: i32 = 20;
     const TIOCGWINSZ: usize = 0x5413;
     const POLLIN: i16 = 1;
 
@@ -57,10 +58,12 @@ mod imp {
         Resize,
         Key,
         Quit,
+        Suspend,
     }
 
     pub struct Terminal {
         original: Termios,
+        raw: Termios,
         signals: i32,
     }
 
@@ -73,8 +76,8 @@ mod imp {
             unsafe {
                 check(tcgetattr(0, &mut original))?;
                 check(sigemptyset(&mut mask))?;
-                for sig in [1, 2, 3, 15, SIGWINCH] {
-                    // HUP, INT, QUIT, TERM, WINCH
+                for sig in [1, 2, 3, 15, SIGWINCH, SIGTSTP] {
+                    // HUP, INT, QUIT, TERM, WINCH, TSTP
                     check(sigaddset(&mut mask, sig))?;
                 }
                 check(sigprocmask(0, &mask, ptr::null_mut()))?;
@@ -82,7 +85,7 @@ mod imp {
                 let mut raw = original;
                 cfmakeraw(&mut raw);
                 check(tcsetattr(0, 0, &raw))?;
-                Ok(Self { original, signals })
+                Ok(Self { original, raw, signals })
             }
         }
 
@@ -126,10 +129,10 @@ mod imp {
                     done += n;
                 }
                 let signal = i32::from_ne_bytes(info[..4].try_into().unwrap());
-                return Ok(if signal == SIGWINCH {
-                    Event::Resize
-                } else {
-                    Event::Quit
+                return Ok(match signal {
+                    SIGWINCH => Event::Resize,
+                    SIGTSTP => Event::Suspend,
+                    _ => Event::Quit,
                 });
             }
             if fds[0].revents & POLLIN == 0 {
@@ -139,13 +142,45 @@ mod imp {
             // Read directly: stdin's buffered reader could hide bytes from ppoll.
             // SAFETY: read writes at most keys.len() bytes to the stack buffer.
             let n = check(unsafe { read(0, keys.as_mut_ptr().cast(), keys.len()) } as i32)? as usize;
-            Ok(
-                if n == 0 || keys[..n].iter().any(|&k| matches!(k, b'q' | 3)) {
-                    Event::Quit
-                } else {
-                    Event::Key
-                },
-            )
+            if n == 0 {
+                return Ok(Event::Quit);
+            }
+            // Raw mode turns Ctrl+C and Ctrl+Z into bytes 3 and 26.
+            for &key in &keys[..n] {
+                match key {
+                    b'q' | 3 => return Ok(Event::Quit),
+                    26 => return Ok(Event::Suspend),
+                    _ => {}
+                }
+            }
+            Ok(Event::Key)
+        }
+    }
+
+    impl Terminal {
+        /// Ctrl+Z or an outside SIGTSTP: hand the terminal back,
+        /// stop, and take it again on fg. Returns after resume; the
+        /// caller redraws.
+        pub fn suspend(&mut self) {
+            crate::write_all(1, b"\x1b[0m\x1b[?25h\x1b[?1049l");
+            let mut mask = [0u64; 16];
+            // SAFETY: mask is a native sigset_t; original and raw
+            // came from tcgetattr in enter().
+            unsafe {
+                tcsetattr(0, 0, &self.original);
+                sigemptyset(&mut mask);
+                sigaddset(&mut mask, SIGTSTP);
+                // SIG_UNBLOCK, stop with the default disposition,
+                // then block it again for signalfd. SIGCONT wakes
+                // the process on fg whatever the mask says.
+                sigprocmask(1, &mask, ptr::null_mut());
+                // An inherited SIG_IGN would swallow the stop.
+                libc::signal(SIGTSTP, libc::SIG_DFL);
+                libc::raise(SIGTSTP);
+                sigprocmask(0, &mask, ptr::null_mut());
+                tcsetattr(0, 0, &self.raw);
+            }
+            crate::write_all(1, b"\x1b[?1049h\x1b[?25l");
         }
     }
 
@@ -386,6 +421,8 @@ mod imp {
         Resize,
         Key,
         Quit,
+        #[allow(dead_code)]
+        Suspend,
     }
 
     static STOP: AtomicBool = AtomicBool::new(false);
@@ -538,6 +575,9 @@ mod imp {
                         if matches!(key.unicode_char, 0x71 | 3) {
                             return Ok(Event::Quit); // q or Ctrl+C
                         }
+                        if key.unicode_char == 26 {
+                            continue; // Ctrl+Z does not exit here
+                        }
                         // Bare modifiers are not keys.
                         if key.unicode_char == 0
                             && matches!(
@@ -553,6 +593,11 @@ mod imp {
                 }
             }
         }
+    }
+
+    impl Terminal {
+        /// Windows has no job control to suspend into.
+        pub fn suspend(&mut self) {}
     }
 
     impl Drop for Terminal {
