@@ -1,35 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430">
+  <defs><linearGradient id="title-gradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#d4d4d4"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient></defs>
   <rect width="1200" height="430" rx="38" fill="#0b0b0b"/>
 
   <!-- left: name, description, stats -->
-  <text x="72" y="152" font-family="Noto Sans, sans-serif" font-size="88" font-weight="800" letter-spacing="-2" fill="#ffffff">omni-bonsai</text>
-  <text x="76" y="206" font-family="Noto Sans, sans-serif" font-size="30" fill="#bdbdbd">A bonsai tree grows in your terminal.</text>
-  <text x="76" y="244" font-family="Noto Sans, sans-serif" font-size="20" fill="#8a8a8a">v0.2.0 · Rust rewrite of cbonsai</text>
+  <text x="72" y="152" font-family="Noto Sans, sans-serif" font-size="88" font-weight="800" letter-spacing="-2" fill="url(#title-gradient)">omni-bonsai</text>
+  <text x="76" y="206" font-family="Noto Sans, sans-serif" font-size="30" fill="#bdbdbd">A bonsai tree growing in your terminal.</text>
 
   <g font-family="Noto Sans, sans-serif">
     <text x="76" y="318" font-size="46" font-weight="800" fill="#ffffff">5</text>
     <text x="76" y="350" font-size="19" fill="#9a9a9a">species</text>
+
     <text x="252" y="318" font-size="46" font-weight="800" fill="#ffffff">4</text>
     <text x="252" y="350" font-size="19" fill="#9a9a9a">seasons</text>
-    <text x="452" y="318" font-size="46" font-weight="800" fill="#ffffff">10</text>
-    <text x="452" y="350" font-size="19" fill="#9a9a9a">palettes</text>
+
+    <text x="452" y="318" font-size="46" font-weight="800" fill="#ffffff">8</text>
+    <text x="452" y="350" font-size="19" fill="#9a9a9a">presets</text>
+
   </g>
 
   <!-- right: data card -->
   <rect x="760" y="55" width="368" height="320" rx="32" fill="#101010"/>
-  <g font-family="Noto Sans, sans-serif" font-size="21">
+  <g font-family="Noto Sans, sans-serif">
     <path d="M788 112 a24 24 0 0 1 24-24 h264 a24 24 0 0 1 24 24 v38 a4 4 0 0 1-4 4 h-304 a4 4 0 0 1-4-4 z" fill="#141414"/>
     <rect x="788" y="156" width="312" height="62" rx="4" fill="#141414"/>
     <rect x="788" y="220" width="312" height="62" rx="4" fill="#141414"/>
     <path d="M792 284 h304 a4 4 0 0 1 4 4 v38 a24 24 0 0 1-24 24 h-264 a24 24 0 0 1-24-24 v-38 a4 4 0 0 1 4-4 z" fill="#141414"/>
 
-    <text x="816" y="128" font-weight="700" fill="#a8a8a8">Species</text>
-    <text x="1072" y="128" text-anchor="end" fill="#8a8a8a">sakura</text>
-    <text x="816" y="194" font-weight="700" fill="#a8a8a8">Season</text>
-    <text x="1072" y="194" text-anchor="end" fill="#8a8a8a">spring</text>
-    <text x="816" y="258" font-weight="700" fill="#a8a8a8">Pot</text>
-    <text x="1072" y="258" text-anchor="end" fill="#8a8a8a">round</text>
-    <text x="816" y="322" font-weight="700" fill="#a8a8a8">Animate</text>
-    <text x="1072" y="322" text-anchor="end" fill="#8a8a8a">on</text>
+    <text x="816" y="128" font-size="21" font-weight="700" fill="#d4d4d4">Version</text>
+    <text x="1072" y="128" text-anchor="end" font-size="19" fill="#8a8a8a">v0.2.0</text>
+
+    <text x="816" y="194" font-size="21" font-weight="700" fill="#d4d4d4">Species</text>
+    <text x="1072" y="194" text-anchor="end" font-size="19" fill="#8a8a8a">sakura, pine</text>
+
+    <text x="816" y="258" font-size="21" font-weight="700" fill="#d4d4d4">Seasons</text>
+    <text x="1072" y="258" text-anchor="end" font-size="19" fill="#8a8a8a">spring, winter</text>
+
+    <text x="816" y="322" font-size="21" font-weight="700" fill="#d4d4d4">Pots</text>
+    <text x="1072" y="322" text-anchor="end" font-size="19" fill="#8a8a8a">round, square, tall</text>
+
   </g>
 </svg>
