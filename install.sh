@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installer for omni-bonsai by Zukioralian.
+# Installer for zenbonsai by Zukioralian.
 # Installs from GitHub Releases, from source, or from crates.io.
 #
 #   ./install.sh                 interactive
@@ -11,9 +11,9 @@
 
 set -u
 
-PROJECT="omni-bonsai"
+PROJECT="zenbonsai"
 ALIAS="bonsai"
-CRATE="omni-bonsai"
+CRATE="zenbonsai"
 GITHUB_USER="Zukioralian"
 PREFIX="${HOME:-.}/.local/bin"
 PREFIX_SET=0
@@ -394,7 +394,7 @@ case ":$PATH:" in
                          '%s already mentions %s, leaving it alone.' "$_rc" "$PREFIX"
                 else
                     mkdir -p "$(dirname "$_rc")"
-                    printf '\n# omni-bonsai\n%s\n' "$_line" >> "$_rc"
+                    printf '\n# zenbonsai\n%s\n' "$_line" >> "$_rc"
                     ok "$(msgf 'Дописал в %s, перезапусти шелл.' \
                                'Appended to %s, restart your shell.' "$_rc")"
                 fi
