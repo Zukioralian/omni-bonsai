@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 - 2026-12-31
 
 The project has a new name: zenbonsai, formerly omni-bonsai. The
 package, the binary, and the repository all use the new name now.
