@@ -1,8 +1,8 @@
 [Русский](README.ru.md)
 
-# omni-bonsai
+# zenbonsai
 
-![omni-bonsai](docs/images/banner.svg)
+![zenbonsai](docs/images/banner.svg)
 
 A bonsai tree grows in your terminal, branch by branch, in a pot. A
 Rust rewrite of [cbonsai](https://gitlab.com/jallbrit/cbonsai) with
@@ -22,23 +22,23 @@ is opt-in, so the idle behavior stays.
 ## Usage
 
 ```bash
-omni-bonsai              # grow a tree, q to quit
-omni-bonsai -l           # live, step by step
-omni-bonsai -S           # screensaver, any key exits
-omni-bonsai -m "hello"   # message in a frame
-omni-bonsai -s 42        # seed
-omni-bonsai -p           # print the finished tree and exit
-omni-bonsai -h           # all flags
+zenbonsai              # grow a tree, q to quit
+zenbonsai -l           # live, step by step
+zenbonsai -S           # screensaver, any key exits
+zenbonsai -m "hello"   # message in a frame
+zenbonsai -s 42        # seed
+zenbonsai -p           # print the finished tree and exit
+zenbonsai -h           # all flags
 ```
 
 Species and seasons:
 
 ```bash
-omni-bonsai --species=sakura --season=spring --animate
-omni-bonsai --species=pine --season=winter --falling
-omni-bonsai --species=maple --season=autumn --gradient
-omni-bonsai --species=willow --wind
-omni-bonsai --preset=sakura-spring
+zenbonsai --species=sakura --season=spring --animate
+zenbonsai --species=pine --season=winter --falling
+zenbonsai --species=maple --season=autumn --gradient
+zenbonsai --species=willow --wind
+zenbonsai --preset=sakura-spring
 ```
 
 Species are bonsai, sakura, pine, maple, and willow. Seasons are
@@ -57,9 +57,9 @@ suspends the program and gives the terminal back until `fg`.
 Shape and pot:
 
 ```bash
-omni-bonsai --height=150 --crown=80 --lean=4
-omni-bonsai --pot=square --pot-color=terracotta
-omni-bonsai --palette=neon --gradient
+zenbonsai --height=150 --crown=80 --lean=4
+zenbonsai --pot=square --pot-color=terracotta
+zenbonsai --palette=neon --gradient
 ```
 
 `--height` and `--crown` take 50 to 200 percent, `--lean` takes -10
@@ -90,8 +90,8 @@ exit nonzero.
 
 `--config PATH` reads `key=value` lines. Without it, the program
 reads the first existing file of
-`$XDG_CONFIG_HOME/omni-bonsai/config` and
-`~/.config/omni-bonsai/config`, or `%APPDATA%\omni-bonsai\config` on
+`$XDG_CONFIG_HOME/zenbonsai/config` and
+`~/.config/zenbonsai/config`, or `%APPDATA%\zenbonsai\config` on
 Windows. Without HOME there is no fallback to the current
 directory. Keys match long option names, `no-live` and friends work
 as keys too, and `save=` or `load=` with nothing after the `=` mean

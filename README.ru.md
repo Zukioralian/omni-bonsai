@@ -1,8 +1,8 @@
 [English](README.md)
 
-# omni-bonsai
+# zenbonsai
 
-![omni-bonsai](docs/images/banner.svg)
+![zenbonsai](docs/images/banner.svg)
 
 Бонсай растёт в терминале ветка за веткой, в горшке. Переписанный на
 Rust [cbonsai](https://gitlab.com/jallbrit/cbonsai) с теми же
@@ -23,23 +23,23 @@ nightly build-std из `build-small.sh` 90 КиБ. Первый кадр поя�
 ## Использование
 
 ```bash
-omni-bonsai              # вырастить дерево, q для выхода
-omni-bonsai -l           # живой рост по шагам
-omni-bonsai -S           # скринсейвер, выход по любой клавише
-omni-bonsai -m "hello"   # сообщение в рамке
-omni-bonsai -s 42        # seed
-omni-bonsai -p           # напечатать готовое дерево и выйти
-omni-bonsai -h           # все флаги
+zenbonsai              # вырастить дерево, q для выхода
+zenbonsai -l           # живой рост по шагам
+zenbonsai -S           # скринсейвер, выход по любой клавише
+zenbonsai -m "hello"   # сообщение в рамке
+zenbonsai -s 42        # seed
+zenbonsai -p           # напечатать готовое дерево и выйти
+zenbonsai -h           # все флаги
 ```
 
 Виды и сезоны:
 
 ```bash
-omni-bonsai --species=sakura --season=spring --animate
-omni-bonsai --species=pine --season=winter --falling
-omni-bonsai --species=maple --season=autumn --gradient
-omni-bonsai --species=willow --wind
-omni-bonsai --preset=sakura-spring
+zenbonsai --species=sakura --season=spring --animate
+zenbonsai --species=pine --season=winter --falling
+zenbonsai --species=maple --season=autumn --gradient
+zenbonsai --species=willow --wind
+zenbonsai --preset=sakura-spring
 ```
 
 Виды: bonsai, sakura, pine, maple и willow. Сезоны: spring, summer,
@@ -58,9 +58,9 @@ autumn и winter, и каждый сезон выглядит по-разном�
 Форма и горшок:
 
 ```bash
-omni-bonsai --height=150 --crown=80 --lean=4
-omni-bonsai --pot=square --pot-color=terracotta
-omni-bonsai --palette=neon --gradient
+zenbonsai --height=150 --crown=80 --lean=4
+zenbonsai --pot=square --pot-color=terracotta
+zenbonsai --palette=neon --gradient
 ```
 
 `--height` и `--crown` принимают от 50 до 200 процентов, `--lean`
@@ -91,9 +91,9 @@ neon, pastel и mono. Пресет задаёт начальную точку. �
 
 `--config PATH` читает строки `key=value`. Без него программа
 читает первый существующий файл из
-`$XDG_CONFIG_HOME/omni-bonsai/config` и
-`~/.config/omni-bonsai/config`, а на Windows
-`%APPDATA%\omni-bonsai\config`. Без HOME отката в текущую папку нет.
+`$XDG_CONFIG_HOME/zenbonsai/config` и
+`~/.config/zenbonsai/config`, а на Windows
+`%APPDATA%\zenbonsai\config`. Без HOME отката в текущую папку нет.
 Ключи совпадают с именами длинных опций, `no-live` и подобные тоже
 работают ключами, а `save=` и `load=` без значения означают
 дефолтный файл кэша. Булевы значения: `true` или `false`. `#` после
