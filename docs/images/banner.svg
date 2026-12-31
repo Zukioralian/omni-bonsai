@@ -3,7 +3,7 @@
   <rect width="1200" height="430" rx="38" fill="#0b0b0b"/>
 
   <!-- left: name, description, stats -->
-  <text x="72" y="152" font-family="Noto Sans, sans-serif" font-size="88" font-weight="800" letter-spacing="-2" fill="url(#title-gradient)">omni-bonsai</text>
+  <text x="72" y="152" font-family="Noto Sans, sans-serif" font-size="88" font-weight="800" letter-spacing="-2" fill="url(#title-gradient)">zenbonsai</text>
   <text x="76" y="206" font-family="Noto Sans, sans-serif" font-size="30" fill="#bdbdbd">A bonsai tree growing in your terminal.</text>
 
   <g font-family="Noto Sans, sans-serif">
