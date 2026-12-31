@@ -1,12 +1,16 @@
 [package]
-name = "omni-bonsai"
+name = "zenbonsai"
 version = "0.2.0"
 edition = "2024"
 description = "A bonsai tree that grows in your terminal, in Rust"
 license = "MIT"
-repository = "https://github.com/Zukioralian/omni-bonsai"
+repository = "https://github.com/Zukioralian/zenbonsai"
 
 exclude = ["screenshots/**", "comparison*", "comparison/**"]
+
+[[bin]]
+name = "zenbonsai"
+path = "src/main.rs"
 
 [dependencies]
 libc = "0.2"
