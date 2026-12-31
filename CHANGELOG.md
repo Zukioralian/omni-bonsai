@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+The project has a new name: zenbonsai, formerly omni-bonsai. The
+package, the binary, and the repository all use the new name now.
+The config file moved with it, to `$XDG_CONFIG_HOME/zenbonsai/config`
+or `~/.config/zenbonsai/config`, and to
+`%APPDATA%\zenbonsai\config` on Windows. Move your old config over
+by hand, the old path is not read anymore. Flags, seeds, and the
+save file work as before.
+
 ## 0.2.0
 
 Species: sakura, pine, maple, and willow next to the classic bonsai,
