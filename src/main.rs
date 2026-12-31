@@ -205,11 +205,11 @@ fn read_file(path: &str) -> Option<String> {
 
 fn config_candidates() -> Vec<String> {
     #[cfg(windows)]
-    let places = [("APPDATA", "\\omni-bonsai\\config")];
+    let places = [("APPDATA", "\\zenbonsai\\config")];
     #[cfg(not(windows))]
     let places = [
-        ("XDG_CONFIG_HOME", "/omni-bonsai/config"),
-        ("HOME", "/.config/omni-bonsai/config"),
+        ("XDG_CONFIG_HOME", "/zenbonsai/config"),
+        ("HOME", "/.config/zenbonsai/config"),
     ];
     places
         .iter()
@@ -576,7 +576,7 @@ fn run(mut opts: Options) -> terminal::Result<bool> {
 }
 
 fn error_line(error: &str) {
-    write_all(2, b"omni-bonsai: ");
+    write_all(2, b"zenbonsai: ");
     write_all(2, error.as_bytes());
     write_all(2, b"\n");
 }

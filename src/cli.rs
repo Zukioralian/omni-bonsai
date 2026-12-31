@@ -33,7 +33,7 @@ fn debug_str(value: &str) -> String {
     s
 }
 
-const HELP: &str = "Usage: omni-bonsai [OPTION]...
+const HELP: &str = "Usage: zenbonsai [OPTION]...
 Grow a bonsai in your terminal. Press q or Ctrl+C to quit.
 
   -l, --live           show growth step by step
@@ -84,8 +84,8 @@ New in 0.2.0:
       --config=PATH    config file, key=value lines
 
 Config is read from --config, else the first existing file of
-$XDG_CONFIG_HOME/omni-bonsai/config and ~/.config/omni-bonsai/config
-(%APPDATA%\\omni-bonsai\\config on Windows). Command line wins over
+$XDG_CONFIG_HOME/zenbonsai/config and ~/.config/zenbonsai/config
+(%APPDATA%\\zenbonsai\\config on Windows). Command line wins over
 the file. Boolean keys take true or false, no-live and friends work
 as keys too, and --no-live, --no-animate and friends turn a flag
 back off. A # after a space starts a comment, except on message
@@ -718,7 +718,7 @@ impl Options {
                             Resolved::Name("version")
                         )
                     {
-                        crate::write_all(1, b"omni-bonsai ");
+                        crate::write_all(1, b"zenbonsai ");
                         crate::write_all(1, env!("CARGO_PKG_VERSION").as_bytes());
                         crate::write_all(1, b"\n");
                     } else {
@@ -806,7 +806,7 @@ impl Options {
                         return Ok(None);
                     }
                     'V' => {
-                        crate::write_all(1, b"omni-bonsai ");
+                        crate::write_all(1, b"zenbonsai ");
                         crate::write_all(1, env!("CARGO_PKG_VERSION").as_bytes());
                         crate::write_all(1, b"\n");
                         return Ok(None);
